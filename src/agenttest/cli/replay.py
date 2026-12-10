@@ -4,8 +4,10 @@ Replay command implementation.
 
 from __future__ import annotations
 
+import json
+
 from rich.console import Console
-from rich.table import Table
+from rich.text import Text
 
 from agenttest.core.replay import ReplayEngine
 
@@ -24,21 +26,23 @@ def replay_run(run_id: str, trace_dir: str = "./.agenttest/traces") -> None:
     
     try:
         engine = ReplayEngine(trace_dir)
-        events = list(engine.replay(run_id))
-        
-        for event in events:
+        count = 0
+        for count, event in enumerate(engine.replay(run_id), start=1):
             event_type = event.get("event_type", "unknown")
             data = event.get("data", {})
             
             if event_type == "user_message":
-                console.print(f"[blue]User:[/blue] {data.get('content', '')}")
+                console.print(Text.assemble(("User: ", "blue"), str(data.get("content", ""))))
             elif event_type == "agent_response":
                 output = data.get("output", "")
-                console.print(f"[green]Agent:[/green] {output[:100]}{'...' if len(output) > 100 else ''}")
+                if not isinstance(output, str):
+                    output = json.dumps(output, ensure_ascii=False)
+                snippet = output[:100] + ("..." if len(output) > 100 else "")
+                console.print(Text.assemble(("Agent: ", "green"), snippet))
             elif event_type == "tool_call":
-                console.print(f"[yellow]Tool:[/yellow] {data.get('name', '')}")
+                console.print(Text.assemble(("Tool: ", "yellow"), str(data.get("name", ""))))
         
-        console.print(f"\n[green]Replay complete: {len(events)} events[/green]")
+        console.print(f"\n[green]Replay complete: {count} events[/green]")
         
     except FileNotFoundError:
         console.print(f"[red]Run not found: {run_id}[/red]")
