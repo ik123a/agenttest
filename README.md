@@ -15,6 +15,8 @@ AI agents are unreliable because they combine memory, tool use, and non-determin
 
 AgentTest gives you the first framework to write deterministic, replayable, end-to-end tests for any agent built with LangChain, LlamaIndex, or custom code.
 
+> **Get the standalone skill:** [AgentTest Deterministic Agent Testing on Gumroad — $15](https://ishaanova13.gumroad.com/l/agenttest-deterministic-qa) · [All-3 bundle — $34](https://ishaanova13.gumroad.com/l/agent-skills-bundle-all-3)
+
 ```python
 from agenttest import AgentTest
 
