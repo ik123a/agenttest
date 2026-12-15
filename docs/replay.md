@@ -42,3 +42,5 @@ for event in engine.replay("run-id-here"):
 - **Deterministic re-runs**: Re-execute assertions without real LLM calls
 - **Audit trail**: Keep records of all agent interactions
 - **CI/CD**: Compare traces between runs to detect regressions
+
+The CLI opens the recorded SQLite database in read-only mode. It displays structured agent output as a short JSON preview and renders recorded text literally; the full event data remains in the trace.

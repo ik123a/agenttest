@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import logging
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 from typing import Any, Generator
 
@@ -51,40 +52,28 @@ class ReplayEngine:
         Raises:
             FileNotFoundError: If run_id not found
         """
-        conn = sqlite3.connect(str(self.db_path))
-        
-        # Verify run exists
-        cursor = conn.execute(
-            "SELECT * FROM test_runs WHERE id = ?",
-            (run_id,),
-        )
-        run = cursor.fetchone()
-        
-        if run is None:
-            conn.close()
-            raise FileNotFoundError(f"Run not found: {run_id}")
-        
-        logger.info(f"Replaying run: {run_id} ({run[1]})")
-        
-        # Get events
-        cursor = conn.execute(
-            "SELECT * FROM trace_events WHERE run_id = ? ORDER BY sequence",
-            (run_id,),
-        )
-        
-        for row in cursor.fetchall():
-            event = {
-                "id": row[0],
-                "run_id": row[1],
-                "sequence": row[2],
-                "event_type": row[3],
-                "data": json.loads(row[4]),
-                "timestamp": row[5],
-            }
-            yield event
-        
-        conn.close()
-    
+        db_uri = f"{self.db_path.resolve().as_uri()}?mode=ro"
+        with closing(sqlite3.connect(db_uri, uri=True)) as conn:
+            run = conn.execute("SELECT test_name FROM test_runs WHERE id = ?", (run_id,)).fetchone()
+            if run is None:
+                raise FileNotFoundError(f"Run not found: {run_id}")
+
+            logger.info("Replaying run: %s (%s)", run_id, run[0])
+            cursor = conn.execute(
+                "SELECT id, run_id, sequence, event_type, data_json, timestamp "
+                "FROM trace_events WHERE run_id = ? ORDER BY sequence",
+                (run_id,),
+            )
+            for row in cursor:
+                yield {
+                    "id": row[0],
+                    "run_id": row[1],
+                    "sequence": row[2],
+                    "event_type": row[3],
+                    "data": json.loads(row[4]),
+                    "timestamp": row[5],
+                }
+
     def get_run_info(self, run_id: str) -> dict | None:
         """
         Get run metadata without loading all events.
