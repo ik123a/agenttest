@@ -1,9 +1,8 @@
 # AgentTest
 
-![PyPI](https://img.shields.io/pypi/v/agenttest)
 ![Tests](https://img.shields.io/github/actions/workflow/status/ik123a/agenttest/ci.yml?branch=master)
 ![License](https://img.shields.io/github/license/ik123a/agenttest)
-![Python](https://img.shields.io/pypi/pyversions/agenttest)
+![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue)
 
 **pytest for AI agents** – deterministic testing of non-deterministic systems
 
@@ -75,7 +74,10 @@ validation. The unit tests use fake provider responses and make no LLM calls.
 ## Installation
 
 ```bash
-pip install agenttest
+# Install from source (not yet published on PyPI — note: PyPI's "agenttest" package belongs to a different author)
+git clone https://github.com/ik123a/agenttest.git
+cd agenttest
+pip install -e .
 ```
 
 ## Quick Start

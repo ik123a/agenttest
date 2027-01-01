@@ -5,9 +5,9 @@ description = "pytest for AI agents – deterministic testing of non-determinist
 authors = ["AgentTest Contributors"]
 license = "MIT"
 readme = "README.md"
-homepage = "https://github.com/agenttest/agenttest"
-repository = "https://github.com/agenttest/agenttest"
-documentation = "https://agenttest.github.io/agenttest"
+homepage = "https://github.com/ik123a/agenttest"
+repository = "https://github.com/ik123a/agenttest"
+documentation = "https://github.com/ik123a/agenttest#readme"
 keywords = ["ai", "agent", "testing", "llm", "langchain", "llamaindex", "pytest"]
 classifiers = [
     "Development Status :: 4 - Beta",
